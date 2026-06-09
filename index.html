@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rohan Networks — Digital Solutions</title>
+  <link rel="icon" type="image/x-icon" href="https://hub.rohannetworks.com/landing-page/images/Techno_Tiger-face.png">
+  <link rel="stylesheet" href="style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;700&display=swap"
+    rel="stylesheet" />
+
+</head>
+
+<body>
+
+  <!-- Starfield canvas -->
+  <canvas id="stars"></canvas>
+  <div class="grid-overlay"></div>
+
+  <div class="page-wrapper">
+
+    <!-- NAV -->
+    <nav class="navbar">
+      <div class="logo-area">
+        <!-- REPLACE with your Cloudflare R2 public URL for logo -->
+        <img src="https://hub.rohannetworks.com/landing-page/images/R_Net-logo2.png" alt="R_Net Logo" class="logo-img"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex'" />
+        <div id="logo-fallback" class="logo-fallback">R_Net</div>
+      </div>
+      <div class="nav-tagline">Digital Solutions &nbsp;·&nbsp; Development &nbsp;·&nbsp; Marketing &nbsp;·&nbsp; Growth
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-image-wrap">
+        <!-- REPLACE with your Cloudflare R2 public URL for thumbnail/hero image -->
+        <img src="https://hub.rohannetworks.com/landing-page/images/Techno_Tiger.png" alt="Rohan Networks Visual"
+          class="hero-thumb" onerror="this.parentElement.style.display='none'" />
+        <div class="hero-glow"></div>
+      </div>
+
+      <div class="hero-content">
+        <p class="pre-label">Hello, World —</p>
+        <h1 class="hero-title">
+          <span class="gradient-text">Rohan</span><br />Networks
+        </h1>
+        <p class="hero-desc">
+          A digital services firm focused on <strong>clarity, transparency,</strong> and long-term digital value.
+          We sit at the intersection of technology, branding, and execution — helping businesses build
+          digital foundations that support credibility, operational clarity, and sustainable growth over time.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Digital Solutions</span>
+          <span class="pill">Development</span>
+          <span class="pill">Marketing</span>
+          <span class="pill">Growth Support</span>
+        </div>
+        <a href="#download-form" class="cta-btn">Get Our Brochure ↓</a>
+      </div>
+    </section>
+
+    <!-- LEAD FORM -->
+    <section class="form-section" id="download-form">
+      <div class="form-card">
+        <div class="form-header-block">
+          <div class="dl-icon">⬇</div>
+          <h2>Download Now</h2>
+          <p>Enter your details to get instant access to the full Rohan Networks services brochure.</p>
+        </div>
+
+        <div id="form-alert" class="form-alert hidden"></div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="firstName">First Name <span class="req">*</span></label>
+            <input type="text" id="firstName" placeholder="Rohan" autocomplete="given-name" />
+          </div>
+          <div class="field-group">
+            <label for="lastName">Last Name <span class="req">*</span></label>
+            <input type="text" id="lastName" placeholder="Ambike" autocomplete="family-name" />
+          </div>
+          <div class="field-group full">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="hello@rohannetworks.com" autocomplete="email" />
+          </div>
+          <div class="field-group full">
+            <label for="phone">Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="+91 97305 38200" autocomplete="tel" />
+          </div>
+        </div>
+
+        <button id="submit-btn" onclick="submitLead()">
+          <span id="btn-text">Download Now</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+
+        <p class="privacy-note">🔒 Your details are secure. No spam, ever.</p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">R_Net</div>
+        <div class="footer-links">
+          <a href="tel:9730538200">9730538200</a>
+          <a href="mailto:hello@rohannetworks.com">hello@rohannetworks.com</a>
+          <span>Pune, Maharashtra</span>
+        </div>
+      </div>
+      <p class="footer-copy">© 2026 Rohan Networks. All rights reserved.</p>
+    </footer>
+
+  </div>
+
+  <!-- Firebase SDK (module) -->
+  <script type="module" src="app.js"></script>
+
+  <!-- Starfield animation -->
+  <script>
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function initStars() {
+      stars = [];
+      for (let i = 0; i < 200; i++) {
+        stars.push({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.4 + 0.3, alpha: Math.random(), speed: (Math.random() * 0.005 + 0.001) * (Math.random() < 0.5 ? 1 : -1)
+        });
+      }
+    }
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.alpha += s.speed;
+        if (s.alpha > 1) { s.alpha = 1; s.speed *= -1; }
+        if (s.alpha < 0) { s.alpha = 0; s.speed *= -1; }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(210,170,255,${s.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', () => { resize(); initStars(); });
+    resize(); initStars(); draw();
+  </script>
+
+</body>
+
+</html>
