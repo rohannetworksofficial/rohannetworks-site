@@ -1,15 +1,23 @@
 // ============================================================
 //  app.js — Rohan Networks Lead Capture + Brochure Download
-//  Firebase Firestore (no auth needed)
+//  Firebase Firestore + App Check (reCAPTCHA v3)
 // ============================================================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeAppCheck, ReCaptchaV3Provider }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 
 // ────────────────────────────────────────────────
-//  🔥 PASTE YOUR FIREBASE CONFIG HERE
-//  Firebase Console → Project Settings → Your Apps → SDK setup
+//  🔑 RECAPTCHA v3 SITE KEY
+//  Get from: google.com/recaptcha/admin/create
+//  Type: Score based (v3), Domain: rohannetworks.com
+// ────────────────────────────────────────────────
+const RECAPTCHA_SITE_KEY = "6Ld_zxUtAAAAAPOIzn1IJ_76GEtdt1thnT6QVYLD";
+
+// ────────────────────────────────────────────────
+//  🔥 Firebase Config
 // ────────────────────────────────────────────────
 const firebaseConfig = {
   // apiKey:            "YOUR_API_KEY",
@@ -28,8 +36,7 @@ const firebaseConfig = {
 };
 
 // ────────────────────────────────────────────────
-//  🗂️ Brochure PDF hosted on Cloudflare R2
-//  REPLACE this with your actual R2 public URL
+//  🗂️ Brochure PDF on Cloudflare R2
 // ────────────────────────────────────────────────
 const BROCHURE_URL = "https://hub.rohannetworks.com/landing-page/content/Rohan_Networks_Brochure_Phone-Number-9730538200.pdf";
 
@@ -37,6 +44,15 @@ const BROCHURE_URL = "https://hub.rohannetworks.com/landing-page/content/Rohan_N
 //  Init Firebase
 // ────────────────────────────────────────────────
 const app = initializeApp(firebaseConfig);
+
+// ────────────────────────────────────────────────
+//  Init App Check (must be before Firestore)
+// ────────────────────────────────────────────────
+initializeAppCheck(app, {
+  provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
+  isTokenAutoRefreshEnabled: true
+});
+
 const db = getFirestore(app);
 
 // ────────────────────────────────────────────────
@@ -47,7 +63,6 @@ window.submitLead = async function () {
   const lastName = document.getElementById("lastName").value.trim();
   const email = document.getElementById("email").value.trim();
   const phone = document.getElementById("phone").value.trim();
-  const alert = document.getElementById("form-alert");
   const btn = document.getElementById("submit-btn");
   const btnText = document.getElementById("btn-text");
   const spinner = document.getElementById("btn-spinner");
@@ -86,8 +101,6 @@ window.submitLead = async function () {
     // ── Success ──
     showAlert("success", "✅ Thank you! Your brochure is downloading now.");
     resetForm();
-
-    // ── Trigger PDF download ──
     downloadBrochure();
 
   } catch (err) {
